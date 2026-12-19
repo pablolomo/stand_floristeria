@@ -1,0 +1,24 @@
+# Entorno de conda de la práctica: entrenar, exportar y probar en local (CPU)
+#   conda env create -f environment.yml      # crea el entorno (una vez)
+#   conda activate dcsw-pry1                 # lo activa
+# Versiones probadas con pip en Python 3.12 (sin conda: ver VERIFICACION.md)
+name: dcsw-pry1
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cpu   # torch solo CPU (sin CUDA: mucho más ligero)
+      - torch==2.6.0+cpu
+      - torchvision==0.21.0+cpu
+      - ultralytics==8.4.236         # 8.4: primera que entrena y exporta YOLO26
+      - onnx==1.23.2                 # exportación a ONNX
+      - onnxslim==0.1.98             # simplificación del grafo al exportar
+      - onnxruntime==1.17.0          # la misma versión que la app
+      - numpy==1.26.4                # onnxruntime 1.17 no funciona con numpy 2
+      - pandas                       # preparar el dataset y analizarlo (cuaderno 03)
+      - matplotlib                   # gráficas del cuaderno 03
+      - pyyaml                       # leer data.yaml
+      - pdoc                         # documentación generada a partir de los docstrings
+      - jupyterlab

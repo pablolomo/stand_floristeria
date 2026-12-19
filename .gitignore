@@ -1,0 +1,12 @@
+# Se regeneran con datos/preparar_dataset.py y el cuaderno 01 (no se versionan)
+datos/dataset/
+datos/prueba/
+# De runs/ solo se versionan results.csv (las curvas del entrenamiento) y args.yaml (los parámetros del entrenamiento)
+notebooks/runs/**
+!notebooks/runs/**/
+!notebooks/runs/**/results.csv
+!notebooks/runs/**/args.yaml
+app/backend/assets/*.pt
+verificacion/*.y4m
+notebooks/*.pt
+__pycache__/
