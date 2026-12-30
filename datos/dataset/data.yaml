@@ -1,0 +1,7 @@
+train: train/images
+val: val/images
+names:
+  0: rosa
+  1: lirio
+  2: girasol
+  3: lavanda
