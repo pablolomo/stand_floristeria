@@ -1,39 +1,39 @@
 # Dataset — Stand de floristería
 
 ## 1. Fuente
-- **Origen:** Subconjunto descargado de [Open Images Dataset v7](https://googleapis.com) (clases originales mapeadas a `rosa`, `lirio`, `girasol` y `lavanda`).
-- **Fecha de descarga:** 29/12/2026.
-- **Trazabilidad:** El identificador único (`image_id`), autor, licencia, enlace directo y página original de cada una de las 144 imágenes incluidas en entrenamiento y validación están registrados en [`datos/CREDITOS.csv`](../datos/CREDITOS.csv).
+- **Conjunto de entrenamiento y validación (`datos/dataset/`):** Subconjunto descargado de [Open Images Dataset v7](https://googleapis.com) el **29/12/2026** (clases originales mapeadas a `rosa`, `lirio`, `girasol` y `lavanda`) y revisado/reetiquetado manualmente en CVAT. El identificador único (`image_id`), autor, licencia, enlace directo y página original de cada una de las 144 imágenes están registrados en [`datos/CREDITOS.csv`](../datos/CREDITOS.csv).
+- **Conjunto de prueba aparte (`datos/prueba/`):** **41 fotografías propias** tomadas con teléfono móvil el **30/12/2026** sobre una mesa en condiciones simuladas de stand de floristería (flores individuales y combinadas, distintos ángulos, distancias e iluminación interior), anotadas manualmente en CVAT con los mismos criterios de etiquetado que el conjunto de entrenamiento.
 
 ## 2. Licencia
-- **Licencia de las imágenes:** Las imágenes proceden de Open Images v7 bajo licencia **Creative Commons Attribution 2.0 Generic (CC BY 2.0)**, cuyos términos oficiales pueden consultarse en [creativecommons.org/licenses/by/2.0/](https://creativecommons.org/licenses/by/2.0/).
-- **Obligaciones cumplidas:** La licencia CC BY 2.0 permite copiar, redistribuir y adaptar el material para cualquier fin siempre que se reconozca la autoría, se enlace la licencia y se indiquen los cambios realizados. En este proyecto se cumple mediante el registro individualizado de autor, licencia y URL original en `datos/CREDITOS.csv`, además de documentar el reetiquetado manual realizado en CVAT.
+- **Imágenes de Open Images v7 (`datos/dataset/`):** Publicadas bajo licencia **Creative Commons Attribution 2.0 Generic (CC BY 2.0)**, cuyos términos oficiales pueden consultarse en [creativecommons.org/licenses/by/2.0/](https://creativecommons.org). Esta licencia permite copiar, redistribuir y adaptar el material para cualquier fin siempre que se reconozca la autoría, se enlace la licencia y se indiquen los cambios realizados, obligación que se cumple mediante el registro individualizado en `datos/CREDITOS.csv` y la documentación del reetiquetado en CVAT.
+- **Imágenes propias de prueba (`datos/prueba/`):** Obra propia del autor del proyecto (Pablo López Mollá), cedida para uso educativo, evaluación y reproducción del proyecto bajo licencia **Creative Commons Attribution 4.0 International (CC BY 4.0)** ([creativecommons.org/licenses/by/4.0/](https://creativecommons.org)).
 
 ## 3. Contenido
-El conjunto de entrenamiento y validación consta de **144 imágenes** repartidas en un **80 % para entrenamiento (`train`)** y un **20 % para validación (`val`)**, con **4 clases** (`rosa`, `lirio`, `girasol`, `lavanda`) en formato YOLO (`datos/dataset/data.yaml`):
+El dataset completo consta de **185 imágenes** organizadas en tres particiones con **4 clases** (`0: rosa`, `1: lirio`, `2: girasol`, `3: lavanda`) en formato YOLO (`datos/dataset/data.yaml`):
 
-| Carpeta | Imágenes | Proporción | Función |
+| Carpeta | Imágenes | Proporción (train/val) | Función |
 | :--- | :---: | :---: | :--- |
 | `datos/dataset/train/images` | 115 | 79,9 % | Ajustar los pesos del modelo durante el entrenamiento |
-| `datos/dataset/val/images` | 29 | 20,1 % | Evaluar cada época y seleccionar el mejor modelo (`best.pt`) |
-| `datos/prueba/images` *(Paso 4)* | *Pendiente* | — | Evaluación final independiente en condiciones de stand |
-| **Total (train + val)** | **144** | **100 %** | — |
+| `datos/dataset/val/images` | 29 | 20,1 % | Evaluar cada época, evitar sobreajuste y elegir `best.pt` |
+| `datos/prueba/images` | 41 | — *(aparte)* | Evaluación final independiente en condiciones reales de stand |
+| **Total** | **185** | — | — |
 
-**Recuento de cajas anotadas por clase (train + val):**
+**Recuento de cajas anotadas por clase en cada partición:**
 
-| ID | Clase | Cajas anotadas | Mínimo exigido (R2) |
-| :---: | :--- | :---: | :---: |
-| 0 | `rosa` | 90 | 40 |
-| 1 | `lirio` | 96 | 40 |
-| 2 | `girasol` | 151 | 40 |
-| 3 | `lavanda` | 278 | 40 |
-| — | **Total** | **615** | **160** |
+| ID | Clase | Cajas `train + val` | Mínimo exigido (R2) | Cajas `prueba` | Total cajas |
+| :---: | :--- | :---: | :---: | :---: | :---: |
+| 0 | `rosa` | 90 | 40 | 32 | **122** |
+| 1 | `lirio` | 96 | 40 | 21 | **117** |
+| 2 | `girasol` | 151 | 40 | 71 | **222** |
+| 3 | `lavanda` | 278 | 40 | 30 | **308** |
+| — | **Total** | **615** | **160** | **154** | **769** |
 
 ## 4. Datos personales
-- **Revisión manual en CVAT:** Se inspeccionaron una a una las 153 imágenes iniciales descargadas antes de realizar la partición.
-- **Imágenes descartadas:** Se eliminaron **9 imágenes** del lote inicial por no cumplir los criterios del stand (presencia de personas o partes del cuerpo no permitidas, ilustraciones en lugar de flores reales o imágenes no válidas), dejando **144 imágenes** finales libres de datos personales (únicamente contienen flores, fondos neutros o naturales y, puntualmente, manos sujetando una flor).
+- **Revisión de entrenamiento y validación:** Se inspeccionaron una a una las 153 imágenes iniciales descargadas de Open Images antes de particionar. Se eliminaron **9 imágenes** por contener personas, ilustraciones o no representar flores reales, dejando **144 imágenes** libres de datos personales.
+- **Revisión de prueba aparte:** Se capturaron 52 fotografías propias sobre mesa en interior sin presencia de personas ni reflejos identificables. Tras revisarlas una a una para eliminar tomas duplicadas, desenfocadas o flores artificiales, se seleccionaron **41 imágenes** finales completamente libres de datos personales.
 
 ## 5. Limitaciones conocidas
-- **Desequilibrio entre clases:** La clase `lavanda` acumula 278 cajas (frente a 90 de `rosa` o 96 de `lirio`) debido a que en los ramos densos cada espiga floral individual lleva su propia caja. Esto puede hacer que el modelo tenga mayor sensibilidad hacia `lavanda` que hacia las clases con menos ejemplos.
-- **Ligero desenfoque en planos secundarios:** Alrededor de un 5 % de las cajas corresponden a flores situadas en segundo plano con desenfoque ligero (*bokeh*), lo que ayuda a tolerar el desenfoque real de cámara en directo, pero puede reducir ligeramente la precisión en flores lejanas o pequeñas.
-- **Diferencia de dominio respecto al stand:** Las imágenes proceden de fotografías variadas de Open Images (exteriores y estudio), por lo que su iluminación y fondo difieren parcialmente de la mesa de feria (que se evaluará específicamente con las 30 imágenes propias de `datos/prueba/` en el Paso 4).
+- **Desequilibrio entre clases:** En `train + val`, `lavanda` acumula 278 cajas (frente a 90 de `rosa` o 96 de `lirio`) porque en ramos densos se anotó cada espiga visible. En `prueba`, `girasol` acumula 71 cajas al incluir ramos con múltiples cabezas florales pequeñas.
+- **Variación de agrupación en lavanda y girasol:** En `prueba` conviven espigas sueltas de lavanda con ramos compactos atados (anotados en bloque por su zona floral morada), así como girasoles grandes aislados y ramos con cabezas pequeñas o parcialmente ocluidas, lo que puede provocar falsos negativos en instancias pequeñas o agrupadas.
+- **Ligero desenfoque en planos secundarios:** Alrededor de un 10 % de las cajas de entrenamiento corresponden a flores en segundo plano con desenfoque ligero (*bokeh*), útil frente al desenfoque de cámara pero susceptible de reducir la precisión en bordes poco nítidos.
+- **Diferencia de dominio entre particiones:** `train` y `val` provienen de fotografías variadas de Open Images (exteriores y estudio), mientras que `prueba` se tomó en mesa interior con iluminación doméstica simulando el stand real.
