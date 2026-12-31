@@ -15,7 +15,7 @@ Cada fotograma pasa por cuatro etapas, un método cada una:
 
 Parámetros (variables de entorno, se leen al importar):
 
-- `STAND_CONF` (0.40): umbral de confianza.
+- `STAND_CONF` (0.35): umbral de confianza.
 - `STAND_IOU` (0.45): umbral de solape del NMS.
 - `STAND_MODELO` (`assets/stand.onnx`): ruta del modelo.
 """
@@ -32,7 +32,7 @@ import onnxruntime as ort
 # enseñaría la ruta absoluta del equipo donde se genera la documentación.
 MODELO = os.environ.get("STAND_MODELO", "assets/stand.onnx")
 
-CONF = float(os.environ.get("STAND_CONF", "0.40"))   # umbral de confianza
+CONF = float(os.environ.get("STAND_CONF", "0.35"))   # umbral de confianza
 IOU = float(os.environ.get("STAND_IOU", "0.45"))     # umbral de solape para NMS
 
 GRIS_RELLENO = 114          # el gris con el que YOLO rellena el letterbox al entrenar
@@ -41,7 +41,12 @@ N_COORDENADAS = 4           # las 4 primeras filas de la salida son la caja (cx,
 VENTANA_LATENCIA = 30       # cuántas inferencias entran en la mediana que se ve en el vídeo
 
 # Un color fijo por clase (BGR), para que la misma clase se vea siempre igual
-COLORES = [(0, 200, 0), (0, 140, 255), (255, 80, 0), (200, 0, 200)]
+COLORES = [
+    (80, 50, 230),    # 0: rosa (rojo rosado intenso)
+    (240, 220, 80),   # 1: lirio (cian claro / blanco azulado)
+    (0, 220, 255),    # 2: girasol (amarillo brillante)
+    (240, 120, 200),  # 3: lavanda (violeta claro)
+]
 BLANCO = (255, 255, 255)
 FUENTE, TAM_FUENTE, GROSOR = cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2
 MARGEN = 12                 # píxeles entre el texto y el borde (o la caja)
