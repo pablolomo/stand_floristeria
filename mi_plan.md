@@ -6,7 +6,7 @@
 | 2. Fija tu stand y tu objetivo | 22-12-2026 | [ x ] |
 | 3. Reúne y anota tu dataset | 28-12-2026 | [ x ] |
 | 4. Haz tu prueba aparte | 29-12-2026 | [ x ] |
-| 5. Entrena y exporta tu modelo | 30-12-2026 | [ ] |
+| 5. Entrena y exporta tu modelo | 30-12-2026 | [ x ] |
 | 6. Adapta tu procesador y pon tu modelo en la app | 02-01-2027 | [ ] |
 | 7. Evalúa sobre tu prueba aparte | 02-01-2027 | [ ] |
 | 8. Escribe tu diario de depuración | 04-01-2027 | [ ] |
