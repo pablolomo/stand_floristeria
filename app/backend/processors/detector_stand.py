@@ -1,5 +1,6 @@
 """
-Detector del stand (operación 9): un YOLO propio exportado a ONNX (opset 17) y ejecutado con onnxruntime.
+Detector del stand de floristería (operación 9): un YOLO propio exportado a ONNX (opset 17) y ejecutado con
+onnxruntime para reconocer flores (`rosa`, `lirio`, `girasol`, `lavanda`).
 
 No usa torch ni ultralytics: solo onnxruntime, NumPy y OpenCV.
 
@@ -8,8 +9,9 @@ modelo ONNX.
 
 Cada fotograma pasa por cuatro etapas, un método cada una:
 
-1. `preprocesar`: letterbox a `size × size`, BGR → RGB, HWC → NCHW, `float32` en [0, 1].
-2. `inferir`: el modelo; salida `[1, 4 + n_clases, N]` (cx, cy, w, h y la puntuación de cada clase).
+1. `preprocesar`: letterbox a `size × size`, BGR → RGB, HWC → NCHW, `float32` en.
+2. `inferir`: el modelo; salida `[1, 4 + n_clases, N]` (`[1, 8, 8400]` con 4 clases y 640 px: cx, cy, w, h y
+   la puntuación de cada flor).
 3. `posprocesar`: filtro de confianza, NMS, deshacer el letterbox y recortar las cajas al fotograma.
 4. `dibujar`: cajas, clase y puntuación, y una línea con el número de objetos y la latencia.
 
@@ -71,26 +73,25 @@ def letterbox(img: np.ndarray, size: int) -> tuple[np.ndarray, float, int, int]:
     lienzo[top:top + nh, left:left + nw] = cv2.resize(img, (nw, nh))
     return lienzo, r, left, top
 
-
 class DetectorStandProcessor:
-    """Detecta los objetos del stand con un modelo ONNX propio.
+    """Detecta flores del stand (`rosa`, `lirio`, `girasol`, `lavanda`) con un modelo ONNX propio.
 
     El tamaño de entrada y las clases se leen del propio modelo al crear el objeto: no se escriben a mano.
 
     Attributes:
-        size: lado de la entrada del modelo, en píxeles (640 en el ejemplo).
-        clases: `{índice: nombre}`, de los metadatos `names` del ONNX.
-        tiempos: las últimas latencias de `inferir`, en ms.
+        size: lado de la entrada del modelo, en píxeles (`640` en este stand).
+        clases: `{índice: nombre}`, leído de los metadatos `names` del ONNX.
+        tiempos: cola con las últimas `VENTANA_LATENCIA` latencias de `inferir`, en ms.
     """
 
     def __init__(self, ruta_modelo: str = MODELO):
-        """Carga el modelo y lee de él el tamaño de entrada y las clases.
+        """Carga el modelo ONNX y lee de él el tamaño de entrada y las clases.
 
         Args:
-            ruta_modelo: ruta del `.onnx`.
+            ruta_modelo: ruta del fichero `.onnx`.
 
         Raises:
-            FileNotFoundError: si no existe el modelo.
+            FileNotFoundError: si no existe el modelo en `ruta_modelo`.
             ValueError: si el número de clases de la salida no coincide con el de los metadatos.
         """
         if not os.path.exists(ruta_modelo):
@@ -112,14 +113,14 @@ class DetectorStandProcessor:
               f"clases {self.clases} · conf {CONF} · iou {IOU}")
 
     def preprocesar(self, frame: np.ndarray) -> tuple[np.ndarray, float, int, int]:
-        """Convierte un fotograma en la entrada del modelo.
+        """Convierte un fotograma BGR en el tensor de entrada del modelo.
 
         Args:
-            frame: fotograma BGR `uint8` `(alto, ancho, 3)`, de cualquier tamaño.
+            frame: fotograma BGR `uint8` de forma `(alto, ancho, 3)`, de cualquier tamaño.
 
         Returns:
-            `(x, r, left, top)`: `x` es `float32` `(1, 3, size, size)` en RGB y [0, 1]; `r`, `left` y `top`, los
-            de `letterbox`.
+            `(x, r, left, top)`: `x` es `float32` de forma `(1, 3, size, size)` en RGB y rango;
+            `r`, `left` y `top` son la escala y los rellenos de `letterbox`.
         """
         x, r, left, top = letterbox(frame, self.size)
         x = x[:, :, ::-1].transpose(2, 0, 1)[None]                # BGR -> RGB, HWC -> NCHW
@@ -127,13 +128,14 @@ class DetectorStandProcessor:
         return x, r, left, top
 
     def inferir(self, x: np.ndarray) -> np.ndarray:
-        """Ejecuta el modelo y guarda su latencia en `tiempos`.
+        """Ejecuta el modelo ONNX y guarda su latencia en `tiempos`.
 
         Args:
-            x: la salida de `preprocesar`, `(1, 3, size, size)`.
+            x: tensor `float32` de salida de `preprocesar`, de forma `(1, 3, size, size)`.
 
         Returns:
-            `float32` `(1, 4 + n_clases, N)`: una columna por candidata (N = 8400 con 640 px).
+            Matriz `float32` de forma `(1, 4 + n_clases, N)` (`(1, 8, 8400)` con 4 clases y 640 px):
+            una columna por candidata.
         """
         t = time.perf_counter()
         y = self.sesion.run(None, {self.nombre_entrada: x})[0]
@@ -142,18 +144,21 @@ class DetectorStandProcessor:
 
     def posprocesar(self, y: np.ndarray, r: float, left: int, top: int,
                     alto: int, ancho: int) -> list[tuple[int, int, int, int, int, float]]:
-        """Pasa de la salida del modelo a las detecciones del fotograma.
+        """Pasa de la salida cruda del modelo a las detecciones del fotograma.
 
         Filtra por `CONF`, aplica NMS con `IOU`, deshace el letterbox y recorta cada caja al fotograma.
 
         Args:
-            y: la salida de `inferir`, `(1, 4 + n_clases, N)`.
-            r, left, top: los de `preprocesar`.
-            alto, ancho: tamaño del fotograma original.
+            y: matriz `float32` de salida de `inferir`, de forma `(1, 4 + n_clases, N)`.
+            r: escala aplicada por `preprocesar`.
+            left: relleno horizontal a la izquierda en píxeles.
+            top: relleno vertical superior en píxeles.
+            alto: alto del fotograma original en píxeles.
+            ancho: ancho del fotograma original en píxeles.
 
         Returns:
-            `[(x0, y0, x1, y1, clase, puntuación)]` en píxeles del fotograma. Lista vacía si no hay
-            ninguna candidata por encima del umbral.
+            Lista `[(x0, y0, x1, y1, clase, puntuación)]` con coordenadas en píxeles del fotograma.
+            Devuelve lista vacía `[]` si ninguna candidata supera `CONF`.
         """
         pred = y[0].T                                              # (N, 4 + n): una fila por candidata
         puntuaciones = pred[:, N_COORDENADAS:].max(axis=1)         # la mejor clase de cada candidata
@@ -179,31 +184,31 @@ class DetectorStandProcessor:
         return resultado
 
     def detectar(self, frame: np.ndarray) -> list[tuple[int, int, int, int, int, float]]:
-        """Las tres primeras etapas seguidas: fotograma → detecciones.
+        """Ejecuta las tres primeras etapas seguidas: fotograma → detecciones.
 
         Args:
-            frame: fotograma BGR `uint8` `(alto, ancho, 3)`.
+            frame: fotograma BGR `uint8` de forma `(alto, ancho, 3)`.
 
         Returns:
-            Lo mismo que `posprocesar`.
+            Lista `[(x0, y0, x1, y1, clase, puntuación)]` en píxeles del fotograma, o `[]` si no hay detecciones.
         """
         x, r, left, top = self.preprocesar(frame)
         y = self.inferir(x)
         return self.posprocesar(y, r, left, top, *frame.shape[:2])
 
     def latencia_ms(self) -> float:
-        """Mediana de las últimas `VENTANA_LATENCIA` inferencias, en ms (solo el modelo; 0 si aún no hay)."""
+        """Devuelve la mediana de las últimas `VENTANA_LATENCIA` inferencias, en ms (0.0 si aún no hay)."""
         return float(np.median(self.tiempos)) if self.tiempos else 0.0
 
     def dibujar(self, frame: np.ndarray, detecciones: list) -> np.ndarray:
         """Dibuja las detecciones sobre una copia del fotograma.
 
         Args:
-            frame: fotograma BGR original; no se modifica.
-            detecciones: la salida de `posprocesar`.
+            frame: fotograma BGR `uint8` de forma `(alto, ancho, 3)`; no se modifica.
+            detecciones: lista `[(x0, y0, x1, y1, clase, puntuación)]` devuelta por `posprocesar`.
 
         Returns:
-            Copia BGR del mismo tamaño con las cajas y, abajo, el número de objetos y la latencia.
+            Copia BGR `uint8` de forma `(alto, ancho, 3)` con las cajas, etiquetas y pie de latencia.
         """
         salida = frame.copy()
         for x0, y0, x1, y1, c, p in detecciones:
@@ -218,5 +223,12 @@ class DetectorStandProcessor:
         return salida
 
     def process(self, frame: np.ndarray) -> np.ndarray:
-        """Contrato de la app: fotograma BGR → fotograma BGR del mismo tamaño con las detecciones dibujadas."""
+        """Cumple el contrato de la app: recibe un fotograma BGR y lo devuelve con las detecciones dibujadas.
+
+        Args:
+            frame: fotograma BGR `uint8` de forma `(alto, ancho, 3)`.
+
+        Returns:
+            Fotograma BGR `uint8` de forma `(alto, ancho, 3)` con las cajas y la latencia superpuestas.
+        """
         return self.dibujar(frame, self.detectar(frame))
