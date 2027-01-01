@@ -2,13 +2,13 @@
 ## 1. Calendario
 | Paso | Fecha prevista | Hecho |
 |---|---|---|
-| 1. Prepara tu repositorio | 22-12-2026 | [x] |
-| 2. Fija tu stand y tu objetivo | 22-12-2026 | [x] |
-| 3. Reúne y anota tu dataset | 28-12-2026 | [x] |
-| 4. Haz tu prueba aparte | 29-12-2026 | [x] |
-| 5. Entrena y exporta tu modelo | 30-12-2026 | [x] |
-| 6. Adapta tu procesador y pon tu modelo en la app | 02-01-2027 | [x] |
-| 7. Evalúa sobre tu prueba aparte | 02-01-2027 | [ ] |
+| 1. Prepara tu repositorio | 22-12-2026 | [ x ] |
+| 2. Fija tu stand y tu objetivo | 22-12-2026 | [ x ] |
+| 3. Reúne y anota tu dataset | 28-12-2026 | [ x ] |
+| 4. Haz tu prueba aparte | 29-12-2026 | [ x ] |
+| 5. Entrena y exporta tu modelo | 30-12-2026 | [ x ] |
+| 6. Adapta tu procesador y pon tu modelo en la app | 02-01-2027 | [ x ] |
+| 7. Evalúa sobre tu prueba aparte | 02-01-2027 | [ x ] |
 | 8. Escribe tu diario de depuración | 04-01-2027 | [ ] |
 | 9. Escribe docs/decisiones.md | 04-01-2027 | [ ] |
 | 10. Documenta tu código y genera docs/api/ | 04-01-2027| [ ] |
