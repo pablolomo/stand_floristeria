@@ -10,7 +10,7 @@
 | 6. Adapta tu procesador y pon tu modelo en la app | 02-01-2027 | [ x ] |
 | 7. Evalúa sobre tu prueba aparte | 02-01-2027 | [ x ] |
 | 8. Escribe tu diario de depuración | 04-01-2027 | [ x ] |
-| 9. Escribe docs/decisiones.md | 04-01-2027 | [ ] |
+| 9. Escribe docs/decisiones.md | 04-01-2027 | [ x ] |
 | 10. Documenta tu código y genera docs/api/ | 04-01-2027| [ ] |
 | 11. Escribe tu README | 05-01-2027 | [ ] |
 | 12. Etiqueta v1.0, revisa y entrega (hasta el viernes 8/1) | 07-01-2027 | [ ] |
