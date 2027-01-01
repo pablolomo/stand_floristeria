@@ -9,7 +9,7 @@
 | 5. Entrena y exporta tu modelo | 30-12-2026 | [ x ] |
 | 6. Adapta tu procesador y pon tu modelo en la app | 02-01-2027 | [ x ] |
 | 7. Evalúa sobre tu prueba aparte | 02-01-2027 | [ x ] |
-| 8. Escribe tu diario de depuración | 04-01-2027 | [ ] |
+| 8. Escribe tu diario de depuración | 04-01-2027 | [ x ] |
 | 9. Escribe docs/decisiones.md | 04-01-2027 | [ ] |
 | 10. Documenta tu código y genera docs/api/ | 04-01-2027| [ ] |
 | 11. Escribe tu README | 05-01-2027 | [ ] |
