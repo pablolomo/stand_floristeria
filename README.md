@@ -59,7 +59,10 @@ docker compose -f docker-compose.lite.yml down
 
 1. En `http://localhost`, pulsa la **tecla `9`** o haz clic en el botón **`Stand`** del panel derecho.
 2. En pantalla aparecen las cajas delimitadoras con color fijo por especie, el nombre de la flor y su puntuación de confianza; abajo se muestra el número de objetos y la latencia mediana de las últimas 30 inferencias (`75 ms`), y arriba en la cabecera los `FPS` totales (`6,3 FPS`).
-3. **Prueba sin cámara (vídeo grabado):** selecciona **`Fitxer de vídeo...`** en la cabecera de la app y carga `/tmp/prueba.webm` (generado a partir de las 41 fotos de `datos/prueba/images/` a `0,5 fps` con `ffmpeg` en VP8/WebM). Las operaciones `2` (*Cares ocultes*), `3` (*Objectes*) y `8` (*Grisos*) siguen funcionando con normalidad.
+3. **Prueba sin cámara (vídeo grabado):** selecciona **`Fitxer de vídeo...`** en la cabecera de la app y carga `/tmp/prueba.webm` (generado a partir de las 41 fotos de `datos/prueba/images/` a `0,5 fps` con `ffmpeg` en VP8/WebM). Las operaciones `2` (*Cares ocultes*), `3` (*Objectes*) y `8` (*Grisos*) siguen funcionando con normalidad. Para crear el video desde `app/backend`, con el entorno Python activado:	
+   ```bash
+   python tools/hacer_video.py ../../datos/prueba/images /tmp/prueba.webm
+   ```
 
 ![Operación 9 del stand de floristería funcionando](capturaRealOp9.png)
 
@@ -67,6 +70,7 @@ docker compose -f docker-compose.lite.yml down
    ```bash
    python tools/probar_detector.py assets/stand.onnx ../../datos/prueba/images /tmp/salida_prueba
    ```
+
 ---
 
 ## 5. El modelo
