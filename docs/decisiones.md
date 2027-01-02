@@ -48,6 +48,8 @@
 1. **`yolo26n` a `640 px`** ofrece el mejor compromiso entre resolución espacial para distinguir detalles florales y velocidad de inferencia en CPU (`69–75 ms`).
 2. **`200` épocas con selección de `best.pt` (época `120`)** permite alcanzar el máximo `mAP50-95` (`0,449`) sin arrastrar el sobreajuste de las últimas 80 épocas.
 3. **`STAND_CONF = 0,35`** recupera detecciones válidas de `lirio` y `lavanda` sin comprometer el objetivo de precisión (`≥ 0,75` en todas las clases).
+> **Aviso sobre la medida:** el umbral `0,35` se eligió comparando resultados sobre la prueba aparte. Por eso la prueba no es una medida totalmente independiente y las cifras pueden ser algo optimistas. Lo correcto habría sido elegir el umbral con el conjunto de validación.
 
-**Cuándo la cambiaría.** Reduciría el entrenamiento a `130–140` épocas (ya que a partir de la `120` no mejora la validación) y entrenaría la variante `yolo26s` con más capturas de espigas de `lavanda` y ramos densos si dispusiéramos de GPU en el equipo del stand para compensar el aumento de latencia y subir la exhaustividad por encima de `0,70`. El objetivo fijado en `mi_plan.md` el `22/12` (`precisión ≥ 0,75`, `exhaustividad ≥ 0,70`, `10 FPS`) **no se ha modificado** tras evaluar.
+
+**Cuándo la cambiaría.** Reduciría el entrenamiento a `130–140` épocas (ya que a partir de la `120` no mejora la validación) y entrenaría la variante `yolo26s` con más capturas de espigas de `lavanda` y ramos densos si dispusiéramos de GPU en el equipo del stand para compensar el aumento de latencia y subir la exhaustividad por encima de `0,70`. El objetivo fijado en `mi_plan.md` el `19/12` (`precisión ≥ 0,75`, `exhaustividad ≥ 0,70`, `10 FPS`) **no se ha modificado** tras evaluar.
 

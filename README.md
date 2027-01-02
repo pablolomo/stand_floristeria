@@ -4,7 +4,7 @@
 
 Stand interactivo de **floristería** para la Feria del Estudiante: reconoce y recuadra cuatro clases de flores (`rosa`, `lirio`, `girasol`, `lavanda`) sobre la mesa mediante la **operación 9 (`Stand`)** de la aplicación web de la feria, ejecutando un modelo YOLO propio exportado a ONNX en CPU.
 
-**Objetivo medible** (fijado antes de entrenar en [`mi_plan.md`](mi_plan.md) el `22/12/2026`, requisito R1) y resultado sobre la prueba aparte (`41` imágenes en [`notebooks/02_evaluacion.ipynb`](notebooks/02_evaluacion.ipynb)):
+**Objetivo medible** (fijado antes de entrenar en [`mi_plan.md`](mi_plan.md) el `19/12/2026`, requisito R1) y resultado sobre la prueba aparte (`41` imágenes en [`notebooks/02_evaluacion.ipynb`](notebooks/02_evaluacion.ipynb)):
 
 - **Precisión mínima por clase (`≥ 0,75`):** **CUMPLE en las 4 clases** (`rosa 0,95`, `girasol 0,89`, `lirio 0,88`, `lavanda 0,75`).
 - **Exhaustividad mínima por clase (`≥ 0,70`):** **NO CUMPLE** (`lirio 0,67`, `rosa 0,59`, `girasol 0,55`, `lavanda 0,10`).
@@ -114,11 +114,12 @@ docker logs feria_backend_lite 2>&1 | grep DetectorStand
 
 ## 8. Limitaciones
 
-- **Baja exhaustividad en espigas de `lavanda` (`0,10`) y ramos densos (`girasol` `0,55`, `rosa` `0,59`):** las espigas finas y oscuras de lavanda pierden contraste sobre fondos de madera (27 falsos negativos frente a 3 aciertos en prueba), y los ramos muy agrupados producen oclusiones que fusionan cajas en el NMS.
+- **Lavanda (exhaustividad `0,10`; 3 aciertos y 27 falsos negativos):** Origen: datos. La causa más probable es un criterio de anotación distinto: en entrenamiento se anotó cada espiga (caja mediana: 1,5 % de la imagen) y en la prueba, ramos enteros como una sola caja (9,8 %). El modelo aprendió a buscar espigas, y una detección de una espiga no alcanza IoU ≥ 0,5 con la caja de un ramo. No se ha reanotado la prueba después de ver los resultados. La mejora sería unificar el criterio y volver a entrenar y evaluar.
 - **Flores de perfil o semicerradas (`lirio` `0,67`, `rosa` `0,59`):** el predominio de tomas frontales en el entrenamiento reduce la confianza en vistas laterales.
 - **Velocidad efectiva en la app (`6,3 FPS` frente a `10 FPS`):** la ejecución en CPU sin GPU dedicada junto con la codificación JPEG/Base64 por WebSocket limita la tasa total de fotogramas, pese a que la inferencia ONNX pura tarda `75 ms` (`~13,3 FPS` teóricos).
 
 El análisis detallado con sus cifras y propuestas de mejora con más recursos está en [`docs/limitaciones.md`](docs/limitaciones.md), y los errores resueltos durante el desarrollo en [`docs/depuracion.md`](docs/depuracion.md) (no quedan fallos de código sin resolver).
+
 ---
 
 ## 9. Documentación de la API
@@ -156,4 +157,5 @@ git push origin main && git push origin v1.0
 
 - **Asistente de IA (Google):** utilizado como apoyo para revisar la redacción y estructura en Markdown de la documentación (`docs/depuracion.md`, `docs/decisiones.md`, `docs/limitaciones.md` y `README.md`), pulir los *docstrings* en estilo Google de `detector_stand.py` y resolver incidencias de entorno (`ffmpeg` para generar `/tmp/prueba.webm`). Todas las capturas de datos, anotaciones en CVAT, entrenamientos en Colab, pruebas con `probar_detector.py` y `medir_tiempos.py`, métricas en `02_evaluacion.ipynb` y verificaciones en Docker han sido ejecutadas y comprobadas por el autor.
 - **Código reutilizado (citado):** la aplicación web de la feria (perfil ligero `app/`), la estructura base del procesador `app/backend/processors/detector_stand.py`, las herramientas de evaluación (`app/backend/tools/probar_detector.py`, `medir_tiempos.py`, `hacer_video.py`) y la plantilla de los cuadernos `notebooks/01_entrenamiento.ipynb` y `notebooks/02_evaluacion.ipynb` proceden del ejemplo común del taller *«La mesa de fruta»* (IES Dr. Lluís Simarro, curso 2026–27), adaptados al stand de floristería.
+- **Claude (Anthropic):** guía paso a paso, revisión del repositorio y redacción propuesta de las explicaciones sobre el criterio de anotación de lavanda y la elección del umbral.
 
